@@ -1,0 +1,183 @@
+<!-- Font Awesome CDN link should be in index.html, not in component template -->
+<div class="login-container">
+  <!-- Background Animation Elements -->
+  <div class="background-animation">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+    <div class="floating-shape shape-4"></div>
+    <div class="floating-shape shape-5"></div>
+  </div>
+
+  <!-- Theme Toggle -->
+  <div class="theme-toggle">
+    <button class="btn btn-outline-light btn-sm" (click)="toggleTheme()">
+      <i class="fas fa-moon" *ngIf="currentTheme === 'light'"></i>
+      <i class="fas fa-sun" *ngIf="currentTheme === 'dark'"></i>
+    </button>
+  </div>
+
+  <div class="container-fluid">
+    <div class="row min-vh-100 align-items-center justify-content-center">
+      <div class="col-lg-8 col-xl-6">
+        <div class="login-card card-custom fade-in">
+          <div class="row g-0">
+            <!-- Left Side - Branding -->
+            <div class="col-md-6 d-none d-md-block">
+              <div class="branding-section">
+                <div class="branding-content">
+                  <div class="logo-container bounce-in">
+                    <div class="logo-icon">
+                      <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <h1 class="brand-name gradient-text">ShopHub</h1>
+                    <p class="brand-tagline">Your Ultimate Shopping Destination</p>
+                  </div>
+                  
+                  <div class="features-list slide-up">
+                    <div class="feature-item">
+                      <i class="fas fa-check-circle text-success"></i>
+                      <span>Millions of Products</span>
+                    </div>
+                    <div class="feature-item">
+                      <i class="fas fa-check-circle text-success"></i>
+                      <span>Fast & Free Delivery</span>
+                    </div>
+                    <div class="feature-item">
+                      <i class="fas fa-check-circle text-success"></i>
+                      <span>Secure Payments</span>
+                    </div>
+                    <div class="feature-item">
+                      <i class="fas fa-check-circle text-success"></i>
+                      <span>24/7 Customer Support</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side - Login Form -->
+            <div class="col-md-6">
+              <div class="login-form-section">
+                <div class="form-header slide-down">
+                  <h2 class="form-title">Welcome Back!</h2>
+                  <p class="form-subtitle">Sign in to your account to continue shopping</p>
+                  
+                  <!-- Quick Register Button for User Login -->
+                  <div class="quick-register mb-3" *ngIf="loginType === 'user'">
+                    <button 
+                      type="button" 
+                      class="btn btn-link text-decoration-none p-0"
+                      routerLink="/register"
+                    >
+                      <i class="fas fa-user-plus me-1"></i>
+                      New user? Create account
+                    </button>
+                  </div>
+                  
+                  <!-- Login Type Toggle -->
+                  <div class="login-type-toggle mb-4">
+                    <div class="btn-group w-100" role="group">
+                      <input type="radio" class="btn-check" name="loginType" id="userLogin" value="user" [(ngModel)]="loginType" checked>
+                      <label class="btn btn-outline-primary" for="userLogin">
+                        <i class="fas fa-user me-2"></i>Customer Login
+                      </label>
+                      
+                      <input type="radio" class="btn-check" name="loginType" id="adminLogin" value="admin" [(ngModel)]="loginType">
+                      <label class="btn btn-outline-primary" for="adminLogin">
+                        <i class="fas fa-user-shield me-2"></i>Admin Login
+                      </label>
+                    </div>
+                  </div>
+                  
+
+                </div>
+
+                <form class="login-form" (ngSubmit)="onLogin()" #loginForm="ngForm">
+                  <div class="form-group mb-4">
+                    <label for="email" class="form-label">
+                      <i class="fas fa-envelope me-2"></i>
+                      {{ loginType === 'admin' ? 'Admin Email' : 'Email Address' }}
+                    </label>
+                    <div class="input-group">
+                      <span class="input-group-text">
+                        <i class="fas fa-envelope"></i>
+                      </span>
+                      <input 
+                        type="email" 
+                        class="form-control form-control-custom" 
+                        id="email"
+                        name="email"
+                        [(ngModel)]="loginData.email"
+                        [ngModelOptions]="{standalone: false}"
+                        required
+                        email
+                        [placeholder]="loginType === 'admin' ? 'Enter admin email' : 'Enter your email'"
+                      >
+                    </div>
+                  </div>
+
+                  <div class="form-group mb-4">
+                    <label for="password" class="form-label">
+                      <i class="fas fa-lock me-2"></i>
+                      {{ loginType === 'admin' ? 'Admin Password' : 'Password' }}
+                    </label>
+                    <div class="input-group">
+                      <span class="input-group-text">
+                        <i class="fas fa-lock"></i>
+                      </span>
+                      <input 
+                        [type]="showPassword ? 'text' : 'password'" 
+                        class="form-control form-control-custom" 
+                        id="password"
+                        name="password"
+                        [(ngModel)]="loginData.password"
+                        [ngModelOptions]="{standalone: false}"
+                        required
+                        [placeholder]="loginType === 'admin' ? 'Enter admin password' : 'Enter your password'"
+                      >
+                      <button 
+                        type="button" 
+                        class="btn btn-outline-secondary"
+                        (click)="togglePassword()"
+                      >
+                        <i class="fas" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-options mb-4">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe" [(ngModel)]="loginData.rememberMe" [ngModelOptions]="{standalone: false}">
+                      <label class="form-check-label" for="rememberMe">
+                        Remember me
+                      </label>
+                    </div>
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                  </div>
+
+                  <button 
+                    type="submit" 
+                    class="btn btn-custom w-100"
+                    [disabled]="isLoading"
+                    [class.btn-danger]="loginType === 'admin'"
+                    [class.btn-primary]="loginType === 'user'"
+                  >
+                    <span *ngIf="!isLoading">
+                      <i class="fas" [class.fa-user]="loginType === 'user'" [class.fa-user-shield]="loginType === 'admin'"></i>
+                      {{ loginType === 'admin' ? 'Admin Sign In' : 'Sign In' }}
+                    </span>
+                    <div class="spinner-border spinner-border-sm me-2" *ngIf="isLoading"></div>
+                    <span *ngIf="isLoading">
+                      {{ loginType === 'admin' ? 'Admin Signing In...' : 'Signing In...' }}
+                    </span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

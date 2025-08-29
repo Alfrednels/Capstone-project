@@ -1,0 +1,261 @@
+<div class="register-container">
+  <!-- Background Animation Elements -->
+  <div class="background-animation">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+    <div class="floating-shape shape-4"></div>
+    <div class="floating-shape shape-5"></div>
+  </div>
+
+  <!-- Theme Toggle -->
+  <div class="theme-toggle">
+    <button class="btn btn-outline-light btn-sm" (click)="toggleTheme()">
+      <i class="fas fa-moon" *ngIf="currentTheme === 'light'"></i>
+      <i class="fas fa-sun" *ngIf="currentTheme === 'dark'"></i>
+    </button>
+  </div>
+
+  <div class="container-fluid">
+    <div class="row min-vh-100 align-items-center justify-content-center">
+      <div class="col-lg-10 col-xl-8">
+        <div class="register-card card-custom fade-in">
+          <div class="row g-0">
+            <!-- Left Side - Branding -->
+            <div class="col-md-5 d-none d-md-block">
+              <div class="branding-section">
+                <div class="branding-content">
+                  <div class="logo-container bounce-in">
+                    <div class="logo-icon">
+                      <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h1 class="brand-name gradient-text">Join ShopHub</h1>
+                    <p class="brand-tagline">Start Your Shopping Journey Today</p>
+                  </div>
+                  
+                  <div class="benefits-list slide-up">
+                    <div class="benefit-item">
+                      <i class="fas fa-gift text-warning"></i>
+                      <span>Welcome Bonus</span>
+                    </div>
+                    <div class="benefit-item">
+                      <i class="fas fa-shipping-fast text-info"></i>
+                      <span>Free Shipping</span>
+                    </div>
+                    <div class="benefit-item">
+                      <i class="fas fa-shield-alt text-success"></i>
+                      <span>Secure Shopping</span>
+                    </div>
+                    <div class="benefit-item">
+                      <i class="fas fa-headset text-primary"></i>
+                      <span>24/7 Support</span>
+                    </div>
+                    <div class="benefit-item">
+                      <i class="fas fa-percentage text-danger"></i>
+                      <span>Exclusive Deals</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side - Register Form -->
+            <div class="col-md-7">
+              <div class="register-form-section">
+                <div class="form-header slide-down">
+                  <h2 class="form-title">Create Account</h2>
+                  <p class="form-subtitle">Join millions of happy customers</p>
+                </div>
+
+                <form class="register-form" (ngSubmit)="onRegister()" #registerForm="ngForm">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-group mb-3">
+                        <label for="firstName" class="form-label">First Name</label>
+                        <div class="input-group">
+                          <span class="input-group-text">
+                            <i class="fas fa-user"></i>
+                          </span>
+                                                     <input 
+                             type="text" 
+                             class="form-control form-control-custom" 
+                             id="firstName"
+                             name="firstName"
+                             [(ngModel)]="registerData.firstName"
+                             [ngModelOptions]="{standalone: false}"
+                             required
+                             placeholder="Enter first name"
+                           >
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group mb-3">
+                        <label for="lastName" class="form-label">Last Name</label>
+                        <div class="input-group">
+                          <span class="input-group-text">
+                            <i class="fas fa-user"></i>
+                          </span>
+                                                     <input 
+                             type="text" 
+                             class="form-control form-control-custom" 
+                             id="lastName"
+                             name="lastName"
+                             [(ngModel)]="registerData.lastName"
+                             [ngModelOptions]="{standalone: false}"
+                             required
+                             placeholder="Enter last name"
+                           >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="input-group">
+                      <span class="input-group-text">
+                        <i class="fas fa-envelope"></i>
+                      </span>
+                                             <input 
+                         type="email" 
+                         class="form-control form-control-custom" 
+                         id="email"
+                         name="email"
+                         [(ngModel)]="registerData.email"
+                         [ngModelOptions]="{standalone: false}"
+                         required
+                         email
+                         placeholder="Enter your email"
+                       >
+                    </div>
+                  </div>
+
+                  <div class="form-group mb-3">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <div class="input-group">
+                      <span class="input-group-text">
+                        <i class="fas fa-phone"></i>
+                      </span>
+                                             <input 
+                         type="tel" 
+                         class="form-control form-control-custom" 
+                         id="phone"
+                         name="phone"
+                         [(ngModel)]="registerData.phone"
+                         [ngModelOptions]="{standalone: false}"
+                         required
+                         placeholder="Enter phone number"
+                       >
+                    </div>
+                  </div>
+
+                  <div class="form-group mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-group">
+                      <span class="input-group-text">
+                        <i class="fas fa-lock"></i>
+                      </span>
+                                                                                           <input 
+                          [type]="showPassword ? 'text' : 'password'" 
+                          class="form-control form-control-custom" 
+                          id="password"
+                          name="password"
+                          [(ngModel)]="registerData.password"
+                          (ngModelChange)="onPasswordChange()"
+                          [ngModelOptions]="{standalone: false}"
+                          required
+                          placeholder="Create a password"
+                        >
+                      <button 
+                        type="button" 
+                        class="btn btn-outline-secondary"
+                        (click)="togglePassword()"
+                      >
+                        <i class="fas" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+                      </button>
+                    </div>
+                    <div class="password-strength mt-2">
+                      <div class="strength-bar">
+                        <div class="strength-fill" [style.width.%]="passwordStrength"></div>
+                      </div>
+                      <small class="text-muted">Password strength: {{passwordStrengthText}}</small>
+                    </div>
+                  </div>
+
+                  <div class="form-group mb-3">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <div class="input-group">
+                      <span class="input-group-text">
+                        <i class="fas fa-lock"></i>
+                      </span>
+                                             <input 
+                         [type]="showConfirmPassword ? 'text' : 'password'" 
+                         class="form-control form-control-custom" 
+                         id="confirmPassword"
+                         name="confirmPassword"
+                         [(ngModel)]="registerData.confirmPassword"
+                         [ngModelOptions]="{standalone: false}"
+                         required
+                         placeholder="Confirm your password"
+                       >
+                      <button 
+                        type="button" 
+                        class="btn btn-outline-secondary"
+                        (click)="toggleConfirmPassword()"
+                      >
+                        <i class="fas" [class.fa-eye]="!showConfirmPassword" [class.fa-eye-slash]="showConfirmPassword"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-options mb-4">
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" id="isAdmin" name="isAdmin" [(ngModel)]="registerData.isAdmin" [ngModelOptions]="{standalone: false}">
+                      <label class="form-check-label" for="isAdmin">
+                        <i class="fas fa-user-shield me-1"></i>
+                        Register as Admin (for store management)
+                      </label>
+                    </div>
+                    <div class="form-check">
+                                             <input class="form-check-input" type="checkbox" id="terms" name="terms" [(ngModel)]="registerData.agreeToTerms" [ngModelOptions]="{standalone: false}" required>
+                      <label class="form-check-label" for="terms">
+                        I agree to the <a href="#" class="text-decoration-none">Terms & Conditions</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                      </label>
+                    </div>
+                    <div class="form-check">
+                                             <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter" [(ngModel)]="registerData.newsletter" [ngModelOptions]="{standalone: false}">
+                      <label class="form-check-label" for="newsletter">
+                        Subscribe to our newsletter for updates and offers
+                      </label>
+                    </div>
+                  </div>
+
+                  <button 
+                    type="submit" 
+                    class="btn btn-custom w-100 mb-3"
+                    [disabled]="isLoading"
+                  >
+                    <span *ngIf="!isLoading">Create Account</span>
+                    <div class="spinner-border spinner-border-sm me-2" *ngIf="isLoading"></div>
+                    <span *ngIf="isLoading">Creating Account...</span>
+                  </button>
+
+                  <!-- Login Link -->
+                  <div class="login-link text-center">
+                    <p class="mb-0">
+                      Already have an account? 
+                      <a routerLink="/login" class="text-decoration-none fw-semibold">
+                        Sign in here
+                      </a>
+                    </p>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

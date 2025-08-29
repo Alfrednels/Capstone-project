@@ -1,0 +1,418 @@
+<div class="admin-product-container">
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="fas fa-box me-2"></i>
+        Product Management
+      </h1>
+      <p class="page-subtitle">Create, update, and manage your product catalog</p>
+    </div>
+    
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="showAddForm = true" [disabled]="isLoading">
+        <i class="fas fa-plus me-2"></i>
+        Add New Product
+      </button>
+      <button class="btn btn-outline-secondary" (click)="loadProducts()" [disabled]="isLoading">
+        <i class="fas fa-sync-alt me-2"></i>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="search-filter-section">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="search-box">
+          <i class="fas fa-search search-icon"></i>
+          <input 
+            type="text" 
+            class="form-control search-input" 
+            placeholder="Search products..."
+            [(ngModel)]="searchTerm"
+          >
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" [(ngModel)]="selectedCategory">
+          <option value="">All Categories</option>
+          <option *ngFor="let category of categories" [value]="category">
+            {{category}}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <div class="stats-card">
+          <div class="stat-item">
+            <span class="stat-label">Total Products:</span>
+            <span class="stat-value">{{filteredProducts.length}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Product Form -->
+  <div class="form-section" *ngIf="showAddForm">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title">
+          <i class="fas fa-plus-circle me-2"></i>
+          Add New Product
+        </h5>
+        <button class="btn-close" (click)="resetForm()"></button>
+      </div>
+      <div class="card-body">
+        <form (ngSubmit)="addProduct()" #addForm="ngForm">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Product Name *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  [(ngModel)]="newProduct.name" 
+                  name="name"
+                  required
+                >
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Category *</label>
+                <select 
+                  class="form-select" 
+                  [(ngModel)]="newProduct.category" 
+                  name="category"
+                  required
+                >
+                  <option value="">Select Category</option>
+                  <option *ngFor="let category of categories" [value]="category">
+                    {{category}}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Description *</label>
+            <textarea 
+              class="form-control" 
+              rows="3" 
+              [(ngModel)]="newProduct.description" 
+              name="description"
+              required
+            ></textarea>
+          </div>
+          
+                     <div class="row">
+             <div class="col-md-3">
+               <div class="mb-3">
+                 <label class="form-label">Price (₹) *</label>
+                 <input 
+                   type="number" 
+                   class="form-control" 
+                   [(ngModel)]="newProduct.price" 
+                   name="price"
+                   min="0"
+                   step="0.01"
+                   required
+                 >
+               </div>
+             </div>
+             <div class="col-md-3">
+               <div class="mb-3">
+                 <label class="form-label">Stock Quantity *</label>
+                 <input 
+                   type="number" 
+                   class="form-control" 
+                   [(ngModel)]="newProduct.stock" 
+                   name="stock"
+                   min="0"
+                   required
+                 >
+               </div>
+             </div>
+             <div class="col-md-3">
+               <div class="mb-3">
+                 <label class="form-label">Brand</label>
+                 <input 
+                   type="text" 
+                   class="form-control" 
+                   [(ngModel)]="newProduct.brand" 
+                   name="brand"
+                   placeholder="e.g., Apple, Nike"
+                 >
+               </div>
+             </div>
+             <div class="col-md-3">
+               <div class="mb-3">
+                 <label class="form-label">Image URL *</label>
+                 <input 
+                   type="url" 
+                   class="form-control" 
+                   [(ngModel)]="newProduct.image" 
+                   name="image"
+                   placeholder="https://example.com/image.jpg"
+                   required
+                 >
+               </div>
+             </div>
+           </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+              <i class="fas fa-save me-2"></i>
+              {{isLoading ? 'Creating...' : 'Create Product'}}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="resetForm()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Product Form -->
+  <div class="form-section" *ngIf="isEditing && editingProduct">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title">
+          <i class="fas fa-edit me-2"></i>
+          Edit Product
+        </h5>
+        <button class="btn-close" (click)="cancelEdit()"></button>
+      </div>
+      <div class="card-body">
+        <form (ngSubmit)="updateProduct()" #editForm="ngForm">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Product Name *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  [(ngModel)]="editingProduct.name" 
+                  name="editName"
+                  required
+                >
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Category *</label>
+                <select 
+                  class="form-select" 
+                  [(ngModel)]="editingProduct.category" 
+                  name="editCategory"
+                  required
+                >
+                  <option value="">Select Category</option>
+                  <option *ngFor="let category of categories" [value]="category">
+                    {{category}}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Description *</label>
+            <textarea 
+              class="form-control" 
+              rows="3" 
+              [(ngModel)]="editingProduct.description" 
+              name="editDescription"
+              required
+            ></textarea>
+          </div>
+          
+                     <div class="row">
+             <div class="col-md-3">
+               <div class="mb-3">
+                 <label class="form-label">Price (₹) *</label>
+                 <input 
+                   type="number" 
+                   class="form-control" 
+                   [(ngModel)]="editingProduct.price" 
+                   name="editPrice"
+                   min="0"
+                   step="0.01"
+                   required
+                 >
+               </div>
+             </div>
+             <div class="col-md-3">
+               <div class="mb-3">
+                 <label class="form-label">Stock Quantity *</label>
+                 <input 
+                   type="number" 
+                   class="form-control" 
+                   [(ngModel)]="editingProduct.stock" 
+                   name="editStock"
+                   min="0"
+                   required
+                 >
+               </div>
+             </div>
+             <div class="col-md-3">
+               <div class="mb-3">
+                 <label class="form-label">Brand</label>
+                 <input 
+                   type="text" 
+                   class="form-control" 
+                   [(ngModel)]="editingProduct.brand" 
+                   name="editBrand"
+                   placeholder="e.g., Apple, Nike"
+                 >
+               </div>
+             </div>
+             <div class="col-md-3">
+               <div class="mb-3">
+                 <label class="form-label">Image URL *</label>
+                 <input 
+                   type="url" 
+                   class="form-control" 
+                   [(ngModel)]="editingProduct.image" 
+                   name="editImage"
+                   placeholder="https://example.com/image.jpg"
+                   required
+                 >
+               </div>
+             </div>
+           </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+              <i class="fas fa-save me-2"></i>
+              {{isLoading ? 'Updating...' : 'Update Product'}}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="cancelEdit()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock Summary -->
+  <div class="stock-summary" *ngIf="!isLoading && filteredProducts.length > 0">
+    <div class="summary-card">
+      <div class="summary-item">
+        <i class="fas fa-boxes text-primary"></i>
+        <div class="summary-content">
+          <h4>{{getTotalProducts()}}</h4>
+          <p>Total Products</p>
+        </div>
+      </div>
+      <div class="summary-item">
+        <i class="fas fa-exclamation-triangle text-warning"></i>
+        <div class="summary-content">
+          <h4>{{getLowStockCount()}}</h4>
+          <p>Low Stock Items</p>
+        </div>
+      </div>
+      <div class="summary-item">
+        <i class="fas fa-times-circle text-danger"></i>
+        <div class="summary-content">
+          <h4>{{getOutOfStockCount()}}</h4>
+          <p>Out of Stock</p>
+        </div>
+      </div>
+      <div class="summary-item">
+        <i class="fas fa-check-circle text-success"></i>
+        <div class="summary-content">
+          <h4>{{getInStockCount()}}</h4>
+          <p>In Stock</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products List -->
+  <div class="products-section">
+    <div class="loading-spinner" *ngIf="isLoading">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p>Loading products...</p>
+    </div>
+
+    <div class="no-products" *ngIf="!isLoading && filteredProducts.length === 0">
+      <i class="fas fa-box-open"></i>
+      <h4>No Products Found</h4>
+      <p>Start by adding your first product to the catalog.</p>
+      <button class="btn btn-primary" (click)="showAddForm = true">
+        <i class="fas fa-plus me-2"></i>
+        Add Product
+      </button>
+    </div>
+
+    <div class="products-grid" *ngIf="!isLoading && filteredProducts.length > 0">
+      <div class="product-card" *ngFor="let product of filteredProducts">
+        <div class="product-image">
+          <img [src]="product.image" [alt]="product.name" (error)="$event.target.src='https://via.placeholder.com/300x200?text=No+Image'">
+          <div class="product-overlay">
+            <div class="overlay-actions">
+              <button class="btn btn-sm btn-outline-primary" (click)="editProduct(product)" title="Edit">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" (click)="deleteProduct(product.id!)" title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="product-info">
+          <h5 class="product-name">{{product.name}}</h5>
+          <p class="product-description">{{product.description | slice:0:100}}{{product.description.length > 100 ? '...' : ''}}</p>
+          
+          <div class="product-meta">
+            <span class="category-badge">{{product.category}}</span>
+            <span class="price">₹{{formatPrice(product.price)}}</span>
+          </div>
+          
+                     <div class="product-stats">
+             <div class="stat stock-stat">
+               <span class="stat-label">Stock:</span>
+               <span class="stat-value stock-indicator" 
+                     [class.out-of-stock]="product.stock === 0"
+                     [class.low-stock]="product.stock > 0 && product.stock < 10"
+                     [class.medium-stock]="product.stock >= 10 && product.stock < 50"
+                     [class.good-stock]="product.stock >= 50">
+                 {{product.stock}} units
+               </span>
+               <div class="stock-status-badge" 
+                    [class.badge-danger]="product.stock === 0"
+                    [class.badge-warning]="product.stock > 0 && product.stock < 10"
+                    [class.badge-info]="product.stock >= 10 && product.stock < 50"
+                    [class.badge-success]="product.stock >= 50">
+                 {{getStockStatus(product.stock)}}
+               </div>
+             </div>
+             <div class="stat">
+               <span class="stat-label">Brand:</span>
+               <span class="stat-value">{{product.brand || 'N/A'}}</span>
+             </div>
+             <div class="stat">
+               <span class="stat-label">ID:</span>
+               <span class="stat-value">{{product.id}}</span>
+             </div>
+           </div>
+          
+          <div class="product-dates" *ngIf="product.created_at">
+            <small class="text-muted">
+              Created: {{formatDate(product.created_at)}}
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

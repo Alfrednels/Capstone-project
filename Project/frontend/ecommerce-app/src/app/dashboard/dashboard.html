@@ -1,0 +1,502 @@
+<div class="dashboard-container">
+  <!-- Professional Header Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-gradient-primary">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center" href="#">
+        <div class="brand-icon me-2">
+          <i class="fas fa-shopping-cart"></i>
+        </div>
+        <span class="brand-text">ShopHub</span>
+      </a>
+      
+      <!-- Enhanced Search Bar -->
+      <div class="search-container mx-auto">
+        <div class="input-group search-group">
+          <span class="input-group-text search-icon">
+            <i class="fas fa-search"></i>
+          </span>
+          <input 
+            type="text" 
+            class="form-control search-input" 
+            placeholder="Search products, categories, brands..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearch()"
+          >
+          <button class="btn btn-search" type="button">
+            <i class="fas fa-filter"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- User Navigation -->
+      <div class="navbar-nav ms-auto d-flex align-items-center">
+        <!-- Quick Actions -->
+        <div class="nav-item me-3">
+          <button class="btn btn-outline-light btn-sm" (click)="toggleOrders()">
+            <i class="fas fa-shopping-bag me-1"></i>
+            {{ showOrders ? 'Hide Orders' : 'My Orders' }}
+          </button>
+        </div>
+        
+        <!-- Cart with Enhanced Badge -->
+        <div class="nav-item position-relative me-3">
+          <a class="nav-link cart-link" routerLink="/cart">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-badge" *ngIf="cartItemCount > 0">
+              {{cartItemCount}}
+            </span>
+          </a>
+        </div>
+        
+        <!-- Logout Button -->
+        <div class="nav-item me-3">
+          <button class="btn btn-outline-light btn-sm logout-btn" (click)="logout()" title="Logout">
+            <i class="fas fa-sign-out-alt me-1"></i>
+            Logout
+          </button>
+        </div>
+        
+        <!-- User Profile Dropdown -->
+        <div class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle user-dropdown" href="#" role="button" data-bs-toggle="dropdown">
+            <div class="user-avatar">
+              <i class="fas fa-user"></i>
+            </div>
+            <span class="user-name ms-2">{{userName}}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li class="dropdown-header">
+              <div class="d-flex align-items-center">
+                <div class="user-avatar-small me-2">
+                  <i class="fas fa-user"></i>
+                </div>
+                <div>
+                  <div class="fw-bold">{{userName}}</div>
+                  <small class="text-muted">Welcome back!</small>
+                </div>
+              </div>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>My Profile</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-shopping-bag me-2"></i>Order History</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-heart me-2"></i>Wishlist</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" routerLink="/admin-dashboard"><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="#" (click)="logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-8">
+            <h1 class="welcome-title">Welcome back, {{userName}}! 👋</h1>
+            <p class="welcome-subtitle">Discover amazing products and exclusive deals just for you</p>
+            <div class="welcome-stats">
+              <div class="stat-item">
+                <span class="stat-number">{{cartItemCount}}</span>
+                <span class="stat-label">Items in Cart</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number">{{orders.length}}</span>
+                <span class="stat-label">Total Orders</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number">{{products.length}}</span>
+                <span class="stat-label">Available Products</span>
+              </div>
+            </div>
+
+          </div>
+          <div class="col-lg-4 text-end">
+            <div class="welcome-illustration">
+              <i class="fas fa-shopping-bag"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders Section -->
+    <div class="orders-section" *ngIf="showOrders">
+      <div class="container">
+                 <div class="section-header">
+           <h2 class="section-title">
+             <i class="fas fa-receipt me-2"></i>
+             My Orders
+           </h2>
+           <p class="section-subtitle">Track your recent purchases and order status</p>
+           <button class="btn btn-outline-primary btn-sm" (click)="forceRefreshOrders()">
+             <i class="fas fa-sync-alt me-1"></i>
+             Refresh Orders
+           </button>
+         </div>
+
+        <!-- No Orders State -->
+        <div class="empty-state" *ngIf="orders.length === 0">
+          <div class="empty-icon">
+            <i class="fas fa-shopping-bag"></i>
+          </div>
+          <h3>No Orders Yet</h3>
+          <p>Start shopping to see your orders here</p>
+          <button class="btn btn-primary" (click)="showOrders = false">
+            <i class="fas fa-shopping-cart me-2"></i>
+            Start Shopping
+          </button>
+        </div>
+
+        <!-- Orders List -->
+        <div class="orders-grid" *ngIf="orders.length > 0">
+          <div class="order-card" *ngFor="let order of orders">
+            <div class="order-header">
+              <div class="order-info">
+                <h5 class="order-id">
+                  <i class="fas fa-receipt me-2"></i>
+                  {{order.orderNumber || 'Order #' + order.id}}
+                </h5>
+                <div class="order-meta">
+                  <span class="order-date">
+                    <i class="fas fa-calendar me-1"></i>
+                    {{formatDate(order.orderDate)}}
+                  </span>
+                  <span [class]="getOrderStatusClass(order.status)" class="order-status">
+                    {{order.status || 'Processing'}}
+                  </span>
+                </div>
+              </div>
+              <div class="order-actions">
+                <button class="btn btn-sm btn-outline-primary" (click)="viewOrderDetails(order)" title="View Details">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteOrder(order.id)" title="Delete Order">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            
+            <div class="order-content">
+              <!-- Show items if available -->
+              <div class="order-items" *ngIf="order.items && order.items.length > 0">
+                <div class="order-item" *ngFor="let item of order.items">
+                  <div class="item-details">
+                    <h6 class="item-name">{{item.product_name || 'Product'}}</h6>
+                    <p class="item-meta">
+                      <i class="fas fa-hashtag me-1"></i>Quantity: {{item.qty || 0}} | 
+                      <i class="fas fa-tag me-1"></i>Price: ₹{{formatPrice(item.priceAtPurchase || 0)}}
+                    </p>
+                  </div>
+                  <div class="item-price">
+                    ₹{{formatPrice((item.priceAtPurchase || 0) * (item.qty || 0))}}
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Fallback for single item orders -->
+              <div class="order-item" *ngIf="!order.items || order.items.length === 0">
+                <div class="item-details">
+                  <h6 class="item-name">{{order.product_name || 'Product'}}</h6>
+                  <p class="item-meta">
+                    <i class="fas fa-hashtag me-1"></i>Quantity: {{order.quantity || 0}} | 
+                    <i class="fas fa-tag me-1"></i>Price: ₹{{formatPrice(order.product_price || 0)}}
+                  </p>
+                </div>
+                <div class="item-price">
+                  ₹{{formatPrice((order.product_price || 0) * (order.quantity || 0))}}
+                </div>
+              </div>
+              
+              <div class="order-summary">
+                <div class="summary-row">
+                  <span><i class="fas fa-shopping-cart me-1"></i>Items:</span>
+                  <span>{{order.items ? order.items.length : 1}}</span>
+                </div>
+                <div class="summary-row total">
+                  <span><i class="fas fa-rupee-sign me-1"></i>Total Amount:</span>
+                  <span class="total-amount">₹{{formatPrice(order.totalAmount || (order.product_price || 0) * (order.quantity || 0))}}</span>
+                </div>
+                <div class="summary-row" *ngIf="order.paymentId">
+                  <span><i class="fas fa-credit-card me-1"></i>Payment ID:</span>
+                  <span class="payment-id">{{order.paymentId}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Section -->
+    <div class="products-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-box me-2"></i>
+            Featured Products
+          </h2>
+          <p class="section-subtitle">Handpicked products just for you</p>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="products-grid" *ngIf="filteredProducts.length > 0">
+          <div class="product-card" *ngFor="let product of filteredProducts" (click)="viewProduct(product)" style="cursor: pointer;">
+            <div class="product-image">
+              <img [src]="product.image" [alt]="product.name">
+              <div class="product-overlay">
+                <div class="overlay-actions">
+                  <button class="btn btn-primary btn-sm" (click)="addToCart(product); $event.stopPropagation()" title="Add to Cart">
+                    <i class="fas fa-cart-plus"></i>
+                  </button>
+                  <button class="btn btn-outline-light btn-sm" (click)="viewProduct(product); $event.stopPropagation()" title="View Details">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="product-badge" *ngIf="product.category">
+                {{product.category}}
+              </div>
+            </div>
+            
+            <div class="product-info">
+              <h5 class="product-name">{{product.name}}</h5>
+              <p class="product-description">{{product.description}}</p>
+              
+              <div class="product-meta">
+                <div class="product-rating">
+                  <div class="stars">
+                    <i class="fas fa-star" *ngFor="let star of [1,2,3,4,5]"></i>
+                  </div>
+                  <span class="rating-text">({{product.rating}})</span>
+                </div>
+                <div class="product-price">
+                  ₹{{formatPrice(product.price)}}
+                </div>
+              </div>
+              
+              <button class="btn btn-primary w-100 add-to-cart-btn" (click)="addToCart(product); $event.stopPropagation()">
+                <i class="fas fa-cart-plus me-2"></i>
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Products Found -->
+        <div class="empty-state" *ngIf="filteredProducts.length === 0">
+          <div class="empty-icon">
+            <i class="fas fa-search"></i>
+          </div>
+          <h3>No Products Found</h3>
+          <p>Try adjusting your search criteria</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- About Section -->
+    <section class="about-section">
+      <div class="container">
+        <div class="about-content">
+          <div class="row align-items-center">
+            <div class="col-lg-6">
+              <div class="about-text">
+                <h2 class="about-title">
+                  <i class="fas fa-store me-3"></i>
+                  About ShopHub
+                </h2>
+                <p class="about-description">
+                  Your premier destination for premium quality products at affordable prices. 
+                  We specialize in offering a curated selection of shoes, sports equipment, 
+                  and cutting-edge electronics to enhance your lifestyle.
+                </p>
+                
+                <div class="features-grid">
+                  <div class="feature-item">
+                    <div class="feature-icon">
+                      <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <div class="feature-content">
+                      <h6>Fast & Free Shipping</h6>
+                      <p>Free delivery on orders above ₹500</p>
+                    </div>
+                  </div>
+                  
+                  <div class="feature-item">
+                    <div class="feature-icon">
+                      <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="feature-content">
+                      <h6>Secure Payments</h6>
+                      <p>100% secure payment processing</p>
+                    </div>
+                  </div>
+                  
+                  <div class="feature-item">
+                    <div class="feature-icon">
+                      <i class="fas fa-undo"></i>
+                    </div>
+                    <div class="feature-content">
+                      <h6>30-Day Returns</h6>
+                      <p>Easy returns and exchanges</p>
+                    </div>
+                  </div>
+                  
+                  <div class="feature-item">
+                    <div class="feature-icon">
+                      <i class="fas fa-headset"></i>
+                    </div>
+                    <div class="feature-content">
+                      <h6>24/7 Support</h6>
+                      <p>Round the clock customer service</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-lg-6">
+              <div class="stats-showcase">
+                <h4 class="stats-title">Our Achievements</h4>
+                <div class="stats-grid">
+                  <div class="stat-card">
+                    <div class="stat-icon">
+                      <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-number">10K+</div>
+                      <div class="stat-label">Happy Customers</div>
+                    </div>
+                  </div>
+                  
+                  <div class="stat-card">
+                    <div class="stat-icon">
+                      <i class="fas fa-box"></i>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-number">500+</div>
+                      <div class="stat-label">Products</div>
+                    </div>
+                  </div>
+                  
+                  <div class="stat-card">
+                    <div class="stat-icon">
+                      <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-number">50+</div>
+                      <div class="stat-label">Cities Served</div>
+                    </div>
+                  </div>
+                  
+                  <div class="stat-card">
+                    <div class="stat-icon">
+                      <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-number">4.8★</div>
+                      <div class="stat-label">Customer Rating</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Enhanced Product Modal -->
+  <div class="modal fade show" [class.d-block]="showProductModal" tabindex="-1" role="dialog" *ngIf="selectedProduct">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="fas fa-info-circle me-2"></i>
+            Product Details
+          </h5>
+          <button type="button" class="btn-close" (click)="closeProductModal()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="product-modal-image">
+                <img [src]="selectedProduct && selectedProduct.image || ''" [alt]="selectedProduct && selectedProduct.name || ''" class="img-fluid rounded">
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <h4 class="product-modal-title">{{selectedProduct && selectedProduct.name || 'N/A'}}</h4>
+              <p class="text-muted mb-3">{{selectedProduct && selectedProduct.description || 'N/A'}}</p>
+              
+              <div class="mb-3">
+                <span class="badge bg-primary">{{selectedProduct && selectedProduct.category || 'N/A'}}</span>
+              </div>
+              
+              <div class="mb-3">
+                <div class="rating">
+                  <i class="fas fa-star text-warning" *ngFor="let star of [1,2,3,4,5]"></i>
+                  <span class="ms-2">{{selectedProduct && selectedProduct.rating || 0}} out of 5</span>
+                </div>
+              </div>
+              
+              <div class="mb-4">
+                <h3 class="text-primary mb-0">₹{{formatPrice(selectedProduct && selectedProduct.price || 0)}}</h3>
+                <small class="text-muted">Including all taxes</small>
+              </div>
+              
+              <div class="mb-4">
+                <h6>Key Features:</h6>
+                <ul class="list-unstyled">
+                  <li *ngIf="selectedProduct && selectedProduct.category === 'Shoes'">
+                    <i class="fas fa-check text-success me-2"></i>
+                    Comfortable and durable design
+                  </li>
+                  <li *ngIf="selectedProduct && selectedProduct.category === 'Shoes'">
+                    <i class="fas fa-check text-success me-2"></i>
+                    Breathable material
+                  </li>
+                  <li *ngIf="selectedProduct && selectedProduct.category === 'Sports'">
+                    <i class="fas fa-check text-success me-2"></i>
+                    Professional grade quality
+                  </li>
+                  <li *ngIf="selectedProduct && selectedProduct.category === 'Sports'">
+                    <i class="fas fa-check text-success me-2"></i>
+                    Perfect for competitive play
+                  </li>
+                  <li>
+                    <i class="fas fa-check text-success me-2"></i>
+                    Free shipping on orders above ₹500
+                  </li>
+                  <li>
+                    <i class="fas fa-check text-success me-2"></i>
+                    30-day return policy
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeProductModal()">
+            <i class="fas fa-times me-1"></i>
+            Close
+          </button>
+          <button type="button" class="btn btn-primary" (click)="addToCartFromModal()">
+            <i class="fas fa-cart-plus me-1"></i>
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div class="modal-backdrop fade show" *ngIf="showProductModal"></div>
+</div>
